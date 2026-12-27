@@ -91,6 +91,13 @@ class Handoffs(unittest.TestCase):
         self.first["handoffPath"] = alias.name
         self.check_result(False)
 
+    def test_hardlinked_output(self):
+        try:
+            (self.root / "other.csv").hardlink_to(self.root / "goods.csv")
+        except OSError:
+            self.skipTest("hard links unavailable")
+        self.check_result(False)
+
     def test_reused_evidence(self):
         self.second.update(status="Completed", handoffPath=self.first["handoffPath"],
                            handoffSha256=self.first["handoffSha256"])

@@ -107,17 +107,30 @@ def valid_uuid(value: str) -> bool:
         return False
 
 
-def bounded_path(repo: Path, name: str) -> str:
-    """Only direct, unlinked repository descendants can be handoff inputs or outputs."""
-    if not relative_path(name) or ":" in name or "\x00" in name:
-        fail("ISG010", "invalid handoff component")
+def open_output(repo: Path, name: str) -> int:
+    """Open one file below the selected repository without following redirects."""
+    parts = PurePosixPath(name).parts
+    if not parts or any(part in (".", "..") or ":" in part or os.path.basename(part) != part
+                        for part in parts):
+        raise ValidationError("ISG010", "invalid handoff component")
     root = os.path.realpath(repo)
-    candidate = os.path.join(root, name)
+    if os.name == "posix":
+        flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY
+        parent = os.open(root, flags)
+        try:
+            for part in parts[:-1]:
+                child = os.open(os.path.basename(part), flags, dir_fd=parent)
+                os.close(parent)
+                parent = child
+            return os.open(os.path.basename(parts[-1]), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                           dir_fd=parent)
+        finally:
+            os.close(parent)
+    candidate = os.path.join(root, *parts)
     resolved = os.path.realpath(candidate)
-    if (not resolved.startswith(root.rstrip(os.sep) + os.sep)
-            or os.path.normcase(resolved) != os.path.normcase(os.path.normpath(candidate))):
-        fail("ISG010", "handoffs require canonical repository paths")
-    return resolved
+    if not resolved.startswith(root + os.sep) or os.path.normcase(resolved) != os.path.normcase(candidate):
+        raise ValidationError("ISG010", "handoffs require canonical repository paths")
+    return os.open(resolved, os.O_RDONLY | os.O_BINARY)
 
 
 def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Path,
@@ -125,14 +138,11 @@ def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Pat
     """Bind each completed step to distinct raw output bytes, independently of intake text."""
     if not required and not any("handoffPath" in t or "handoffSha256" in t for t in targets):
         return
-    reserved = {text(t, "path", "ISG010") for t in targets}
+    reserved = {os.path.normcase(os.path.normpath(text(t, "path", "ISG010"))) for t in targets}
+    manifest = Path(os.path.abspath(path))
+    if manifest.is_relative_to(repo):
+        reserved.add(os.path.normcase(str(manifest.relative_to(repo))))
     seen = set()
-    if not archived:
-        if path.resolve().is_relative_to(repo):
-            reserved.add(path.resolve().relative_to(repo).as_posix())
-        for name in reserved:
-            info = os.stat(bounded_path(repo, name), follow_symlinks=False)
-            seen.add((info.st_dev, info.st_ino))
     for target in targets:
         supplied = "handoffPath" in target or "handoffSha256" in target
         if not supplied and not (required and target["status"].strip() == "Completed"):
@@ -142,20 +152,17 @@ def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Pat
         name = text(target, "handoffPath", "ISG010")
         expected = text(target, "handoffSha256", "ISG010")
         if (not relative_path(name) or name != str(PurePosixPath(name)) or "\x00" in name
-                or name in reserved or name != target["handoffPath"]
+                or os.path.normcase(os.path.normpath(name)) in reserved or name != target["handoffPath"]
                 or not re.fullmatch(r"[a-f0-9]{64}", expected) or expected != target["handoffSha256"]):
             fail("ISG010", "invalid or reused handoff path or SHA-256")
-        reserved.add(name)
+        reserved.add(os.path.normcase(os.path.normpath(name)))
         if archived:
             continue
-        output = bounded_path(repo, name)
         actual = hashlib.sha256()
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-        flags |= getattr(os, "O_BINARY", 0)
-        with os.fdopen(os.open(output, flags), "rb") as stream:
+        with os.fdopen(open_output(repo, name), "rb") as stream:
             info = os.fstat(stream.fileno())
             identity = (info.st_dev, info.st_ino)
-            if not stat.S_ISREG(info.st_mode) or identity in seen:
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or identity in seen:
                 fail("ISG010", "handoff requires a distinct regular file")
             seen.add(identity)
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
