@@ -105,6 +105,49 @@ def valid_uuid(value: str) -> bool:
         return False
 
 
+def file_identity(path: Path) -> tuple[int, int]:
+    info = path.stat()
+    return info.st_dev, info.st_ino
+
+
+def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Path,
+                      archived: bool) -> None:
+    """Bind each completed step to distinct raw output bytes, independently of intake text."""
+    if not required and not any("handoffPath" in t or "handoffSha256" in t for t in targets):
+        return
+    reserved = {text(t, "path", "ISG010") for t in targets}
+    seen = set()
+    if not archived:
+        seen = {file_identity(repo / name) for name in reserved}
+        seen.add(file_identity(path))
+    for target in targets:
+        supplied = "handoffPath" in target or "handoffSha256" in target
+        if not supplied and not (required and target["status"].strip() == "Completed"):
+            continue
+        if target["status"].strip() != "Completed":
+            fail("ISG010", "only completed targets can provide a handoff")
+        name = text(target, "handoffPath", "ISG010")
+        expected = text(target, "handoffSha256", "ISG010")
+        if (not relative_path(name) or name != str(PurePosixPath(name)) or "\x00" in name
+                or name in reserved or name != target["handoffPath"]
+                or not re.fullmatch(r"[a-f0-9]{64}", expected) or expected != target["handoffSha256"]):
+            fail("ISG010", "invalid or reused handoff path or SHA-256")
+        reserved.add(name)
+        if archived:
+            continue
+        output = repository_file(repo / name, repo, "ISG010")
+        identity = file_identity(output)
+        if identity in seen:
+            fail("ISG010", "handoff must be distinct from inputs and other outputs")
+        seen.add(identity)
+        actual = hashlib.sha256()
+        with output.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                actual.update(chunk)
+        if actual.hexdigest() != expected:
+            fail("ISG010", f"handoff hash drift: {name}")
+
+
 def validate_manifest(path: Path, repo: Path, *, archived: bool = False) -> tuple[dict, dict]:
     data = load_json(path)
     if data.get("schemaVersion") != "1.0" or data.get("documentType") != "IntakeSeriesManifest":
@@ -118,6 +161,9 @@ def validate_manifest(path: Path, repo: Path, *, archived: bool = False) -> tupl
     if status not in SERIES_STATES:
         fail("ISG009", f"unknown series status: {status}")
 
+    required_handoffs = data.get("requireHandoffs", False)
+    if not isinstance(required_handoffs, bool):
+        fail("ISG010", "requireHandoffs must be boolean")
     targets = data.get("orderedTargets")
     if not isinstance(targets, list):
         fail("ISG003", "orderedTargets must be an array")
@@ -162,6 +208,11 @@ def validate_manifest(path: Path, repo: Path, *, archived: bool = False) -> tupl
         paths.append(target_path)
         target_states[target_path] = target_status
 
+    try:
+        validate_handoffs(targets, required_handoffs, path, repo, archived)
+    except OSError as exc:
+        fail("ISG010", f"cannot read handoff evidence: {exc}")
+
     if status == "Completed" and any(state != "Completed" for state in target_states.values()):
         fail("ISG009", "Completed series requires every target to be Completed")
 
@@ -200,6 +251,9 @@ def validate_manifest(path: Path, repo: Path, *, archived: bool = False) -> tupl
         adjacency[source].append(destination)
         all_indegree[destination] += 1
         if binding:
+            if (required_handoffs and target_states[destination] in {"Active", "Completed"}
+                    and target_states[source] != "Completed"):
+                fail("ISG010", f"missing predecessor: {source} -> {destination}")
             binding_indegree[destination] += 1
 
     actual_roots = {target_path for target_path, degree in all_indegree.items() if degree == 0}
