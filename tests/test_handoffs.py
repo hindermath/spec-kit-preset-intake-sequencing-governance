@@ -91,6 +91,12 @@ class Handoffs(unittest.TestCase):
         self.first["handoffPath"] = alias.name
         self.check_result(False)
 
+    def test_filesystem_root_is_not_a_project(self):
+        import runpy
+        core = runpy.run_path(str(VALIDATOR))
+        with self.assertRaises(core["ValidationError"]):
+            core["open_output"](Path(self.root.anchor), "fixture.csv")
+
     def test_hardlinked_output(self):
         try:
             (self.root / "other.csv").hardlink_to(self.root / "goods.csv")

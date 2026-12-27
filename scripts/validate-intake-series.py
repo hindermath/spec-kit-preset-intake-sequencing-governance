@@ -114,6 +114,10 @@ def open_output(repo: Path, name: str) -> int:
                         for part in parts):
         raise ValidationError("ISG010", "invalid handoff component")
     root = os.path.realpath(repo)
+    # A filesystem root cannot delimit one project. Fail if its parent was redirected.
+    parent_dir = os.path.realpath(repo.parent)
+    if root == parent_dir or not root.startswith(parent_dir.rstrip(os.sep) + os.sep) or root != str(repo):
+        raise ValidationError("ISG010", "expected a stable, project-specific root")
     if os.name == "posix":
         flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY
         parent = os.open(root, flags)
