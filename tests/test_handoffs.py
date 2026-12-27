@@ -82,6 +82,15 @@ class Handoffs(unittest.TestCase):
             self.second[field] = self.first.pop(field)
         self.check_result(False)
 
+    def test_linked_output(self):
+        alias = self.root / "alias.csv"
+        try:
+            alias.symlink_to("goods.csv")
+        except OSError:
+            self.skipTest("symlink permission unavailable")
+        self.first["handoffPath"] = alias.name
+        self.check_result(False)
+
     def test_reused_evidence(self):
         self.second.update(status="Completed", handoffPath=self.first["handoffPath"],
                            handoffSha256=self.first["handoffSha256"])

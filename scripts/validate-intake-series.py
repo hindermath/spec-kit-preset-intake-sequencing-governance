@@ -7,6 +7,8 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
+import stat
 import re
 import sys
 import uuid
@@ -105,9 +107,17 @@ def valid_uuid(value: str) -> bool:
         return False
 
 
-def file_identity(path: Path) -> tuple[int, int]:
-    info = path.stat()
-    return info.st_dev, info.st_ino
+def bounded_path(repo: Path, name: str) -> str:
+    """Only direct, unlinked repository descendants can be handoff inputs or outputs."""
+    if not relative_path(name) or ":" in name or "\x00" in name:
+        fail("ISG010", "invalid handoff component")
+    root = os.path.realpath(repo)
+    candidate = os.path.join(root, name)
+    resolved = os.path.realpath(candidate)
+    if (not resolved.startswith(root.rstrip(os.sep) + os.sep)
+            or os.path.normcase(resolved) != os.path.normcase(os.path.normpath(candidate))):
+        fail("ISG010", "handoffs require canonical repository paths")
+    return resolved
 
 
 def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Path,
@@ -118,8 +128,11 @@ def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Pat
     reserved = {text(t, "path", "ISG010") for t in targets}
     seen = set()
     if not archived:
-        seen = {file_identity(repo / name) for name in reserved}
-        seen.add(file_identity(path))
+        if path.resolve().is_relative_to(repo):
+            reserved.add(path.resolve().relative_to(repo).as_posix())
+        for name in reserved:
+            info = os.stat(bounded_path(repo, name), follow_symlinks=False)
+            seen.add((info.st_dev, info.st_ino))
     for target in targets:
         supplied = "handoffPath" in target or "handoffSha256" in target
         if not supplied and not (required and target["status"].strip() == "Completed"):
@@ -135,13 +148,16 @@ def validate_handoffs(targets: list[dict], required: bool, path: Path, repo: Pat
         reserved.add(name)
         if archived:
             continue
-        output = repository_file(repo / name, repo, "ISG010")
-        identity = file_identity(output)
-        if identity in seen:
-            fail("ISG010", "handoff must be distinct from inputs and other outputs")
-        seen.add(identity)
+        output = bounded_path(repo, name)
         actual = hashlib.sha256()
-        with output.open("rb") as stream:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        flags |= getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(output, flags), "rb") as stream:
+            info = os.fstat(stream.fileno())
+            identity = (info.st_dev, info.st_ino)
+            if not stat.S_ISREG(info.st_mode) or identity in seen:
+                fail("ISG010", "handoff requires a distinct regular file")
+            seen.add(identity)
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 actual.update(chunk)
         if actual.hexdigest() != expected:
