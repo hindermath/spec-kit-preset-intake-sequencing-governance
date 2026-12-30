@@ -1,6 +1,6 @@
 # Intake Sequencing Governance
 
-<!-- current-package: 0.3.0 -->
+<!-- current-package: 0.4.0 -->
 
 [Anleitung auf Deutsch](docs/user-guide.md) · [English overview](README.EN.md) · [English guide](docs/user-guide.EN.md)
 
@@ -10,13 +10,13 @@ Ordne mehrere Aufträge danach, welche Ergebnisse sie voneinander brauchen.
 
 ## Einstieg / Getting started
 
-**v0.3.0** · Spec Kit `>=0.8.3` · Priorität / Priority **66**
+**v0.4.0** · Spec Kit `>=0.8.3` · Priorität / Priority **66**
 
 1. Öffne den Hauptordner deines Spec-Kit-Projekts mit `.specify`. Prüfe den Pfad mit `Get-Location` in PowerShell 7 oder `pwd` in Bash.
 2. Prüfe mit `specify preset list`, was bereits installiert ist. Wenn das Preset aufgelistet ist, vergleiche die Ausgabe von `specify preset info intake-sequencing-governance` mit der [Paketbeschreibung](preset.yml).
 3. Fehlt das Preset, prüfe die Voraussetzungen und das freigegebene Archiv vor der [Installation](#preset-install). Ist es vorhanden, beginne mit dem [Beispiel](docs/user-guide.md#example).
 
-[Veröffentlichung](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases/tag/v0.3.0) · [Versionshinweise v0.3.0](docs/release-0.3.0-validation.md) · [Früherer Nachweis v0.2.10](docs/release-0.2.10-validation.md)
+[Veröffentlichung](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases/tag/v0.4.0) · [Versionshinweise v0.4.0](docs/release-0.4.0-validation.md) · [Früherer Nachweis v0.2.10](docs/release-0.2.10-validation.md)
 
 **English**
 
@@ -33,6 +33,34 @@ Earlier changes apply to the versions named there. Your installation may differ 
 Prüfe vor jedem Wechsel und nach Unterbrechungen erneut die freigegebene Reihenfolge, verbindliche Vorgänger und Ergebnisse. Für geprüfte Übergaben im Manifest requireHandoffs auf true setzen. Binde je abgeschlossenem Ziel eine eigene Ergebnisdatei mit handoffPath relativ zum Repository und handoffSha256 über die Originalbytes. Bei ISG010 anhalten. Die Anzeige des nächsten Ziels erteilt keine Startfreigabe.
 
 <span lang="en">Before every transition and after interruptions revalidate approved order, binding predecessors and outputs. Set requireHandoffs to true in the manifest for verified handoffs. Bind a distinct output per completed target using repository-relative handoffPath and handoffSha256 over raw bytes. Stop on ISG010. Showing the next eligible target never authorizes starting it.</span>
+
+DE: Das Installationsbeispiel gilt nach bestätigter Veröffentlichung.
+
+EN: Use the installation example after publication is verified.
+
+Paketkennung: **v0.4.0**. [Vorbereitung und Veröffentlichungsgrenze](docs/release-0.4.0-validation.md). Die Release-Seite und der externe Archivnachweis belegen die Veröffentlichung, nicht dieser Vorbereitungsstand. Frühere Versionsnachweise unten bleiben historisch.
+
+<span lang="en">Package identity: v0.4.0. The release page and external archive evidence prove publication, not this preparation snapshot. Earlier version records below remain historical.</span>
+
+[Release-Abschluss und Verbesserungsprofil / Publication closeout and improvement profile](docs/release-0.2.10-validation.md).
+
+Der unten verlinkte Basispaket-Nachweis bleibt historisch; dieses Paket nimmt die Quellenkorrekturen als neue Version auf.
+
+<span lang="en">The linked base-package evidence remains historical; this package includes the source corrections as a new version.</span>
+
+**Leserpfad / Reader path:** [Deutsch: Einstieg, Begriffe und Fehlerhilfe](docs/user-guide.md) · [English: start, terms and troubleshooting](docs/user-guide.EN.md).
+
+Historisches Basispaket **v0.2.10**. Der [Release-Stand](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases) wird getrennt geprüft; ein Commit auf main ist noch keine Veröffentlichung oder Installation.
+
+*Historical base package v0.2.10. The release page records actual publication separately; a main-branch commit is not publication or installation.*
+
+
+Patch **0.2.10** liefert die verbesserte zweisprachige Einstiegs- und
+Kompositionsdokumentation. Verhalten und Berechtigungsgrenzen bleiben erhalten.
+[Release-Nachweis / Release record](docs/release-0.2.10-validation.md).
+
+*Patch 0.2.10 packages the improved bilingual getting-started and composition
+guide. Behavior and authority boundaries remain unchanged.*
 
 Historischer Stand / Historical version **0.2.13**. Der Installationsbefehl bindet
 das genaue Release-ZIP. Dieses Dokumentationspatch beschreibt die in 0.2.12
@@ -58,9 +86,9 @@ Running Active series with an Active member may have no additional Eligible
 candidate. The candidate remains N/A; this grants no execution authority.
 Ready still requires exactly one candidate, and all integrity checks remain.
 
-Beispiel für das Zusammenspiel von Authoring 0.3.15, Review 0.2.10 und Sequencing 0.3.0. Das frühere Beispiel mit 0.3.10, 0.2.7 und 0.2.11 ist historisch. Die Versionsliste belegt keinen Feldtest.
+Beispiel für das Zusammenspiel von Authoring 0.3.16, Review 0.2.11 und Sequencing 0.4.0. Das frühere Beispiel mit 0.3.10, 0.2.7 und 0.2.11 ist historisch. Die Versionsliste belegt keinen Feldtest.
 
-Example with Authoring 0.3.15, Review 0.2.10 and Sequencing 0.3.0. The earlier example with 0.3.10, 0.2.7 and 0.2.11 is historical. A version list provides no field test evidence.
+Example with Authoring 0.3.16, Review 0.2.11 and Sequencing 0.4.0. The earlier example with 0.3.10, 0.2.7 and 0.2.11 is historical. A version list provides no field test evidence.
 
 Fuer die Python-basierten Pruefungen eine gepflegte Python-Version verwenden.
 macOS-System-Python 3.9 kann gueltige UTC-Zeitstempel mit sieben Nachkommastellen
@@ -171,7 +199,7 @@ Ein gewöhnlicher zweiter Index im selben Repository bleibt ein Fehler.*
 ## Installation
 
 ```bash
-specify preset add --from https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/archive/refs/tags/v0.3.0.zip --priority 66
+specify preset add --from https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/archive/refs/tags/v0.4.0.zip --priority 66
 ```
 
 <a id="commands"></a>
