@@ -1,10 +1,10 @@
 # Intake Sequencing Governance – User guide
 
-<!-- current-package: 0.4.0 -->
+<!-- current-package: 0.4.1 -->
 
 [Deutsch](user-guide.md) · [English overview](../README.EN.md) · [Technical reference](../README.md)
 
-**v0.4.0** · [Release](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases/tag/v0.4.0) · [Version notes v0.4.0](release-0.4.0-validation.md) · [Earlier record v0.2.10](release-0.2.10-validation.md)
+**v0.4.1** · [Release](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases) · [Version notes v0.4.1](release-0.4.1-validation.md) · [Earlier record v0.2.10](release-0.2.10-validation.md)
 
 [Start](#start) · [Example](#example) · [Terms](#terms) · [Roles](#routing) · [Troubleshooting](#help) · [Sources](#references)
 
@@ -27,7 +27,7 @@ specify preset info intake-sequencing-governance
 specify preset resolve intake-series-policy-template
 ~~~
 
-Expect `info` to show `intake-sequencing-governance` at v0.4.0. `resolve` shows which source provides the template. Check that source before use. If it differs, check the project profile first.
+Expect `info` to show `intake-sequencing-governance` at v0.4.1. `resolve` shows which source provides the template. Check that source before use. If it differs, check the project profile first.
 
 <a id="example"></a>
 
@@ -76,7 +76,7 @@ A role describes the type of task. The table shows the assignments in [model-rou
 
 Installation leaves the model unchanged. Where roles overlap, the autonomous workflow uses the strongest required role. Priority orders templates. Even an access check can use quota and needs separate approval.
 
-Example with Authoring 0.3.16, Review 0.2.11 and Sequencing 0.4.0. The earlier example with 0.3.10, 0.2.7 and 0.2.11 is historical. A version list provides no field test evidence.
+Example with Authoring 0.3.17, Review 0.2.12 and Sequencing 0.4.1. The earlier example with 0.3.10, 0.2.7 and 0.2.11 is historical. A version list provides no field test evidence.
 
 <a id="help"></a>
 
