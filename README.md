@@ -2,6 +2,32 @@
 
 <!-- current-package: 0.4.0 -->
 
+[Anleitung auf Deutsch](docs/user-guide.md) · [English overview](README.EN.md) · [English guide](docs/user-guide.EN.md)
+
+Ordne mehrere Aufträge danach, welche Ergebnisse sie voneinander brauchen.
+
+<a id="preset-start"></a>
+
+## Einstieg / Getting started
+
+**v0.4.0** · Spec Kit `>=0.8.3` · Priorität / Priority **66**
+
+1. Öffne den Hauptordner deines Spec-Kit-Projekts mit `.specify`. Prüfe den Pfad mit `Get-Location` in PowerShell 7 oder `pwd` in Bash.
+2. Prüfe mit `specify preset list`, was bereits installiert ist. Wenn das Preset aufgelistet ist, vergleiche die Ausgabe von `specify preset info intake-sequencing-governance` mit der [Paketbeschreibung](preset.yml).
+3. Fehlt das Preset, prüfe die Voraussetzungen und das freigegebene Archiv vor der [Installation](#preset-install). Ist es vorhanden, beginne mit dem [Beispiel](docs/user-guide.md#example).
+
+[Veröffentlichung](https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/releases/tag/v0.4.0) · [Versionshinweise v0.4.0](docs/release-0.4.0-validation.md) · [Früherer Nachweis v0.2.10](docs/release-0.2.10-validation.md)
+
+**English**
+
+Order requests by the results they need from one another. Start in the project folder containing `.specify`. Check `specify preset list` before installing. [Follow the English instructions](README.EN.md) or [try the example](docs/user-guide.EN.md#example).
+
+## Technische Referenz / Technical reference
+
+Versionsangaben zu früheren Änderungen gelten für den jeweils genannten Stand. Das Paket und die installierte Version können voneinander abweichen.
+
+Earlier changes apply to the versions named there. Your installation may differ from this package.
+
 **Geprüfte Vorgängerergebnisse / Verified predecessor outputs**
 
 Prüfe vor jedem Wechsel und nach Unterbrechungen erneut die freigegebene Reihenfolge, verbindliche Vorgänger und Ergebnisse. Für geprüfte Übergaben im Manifest requireHandoffs auf true setzen. Binde je abgeschlossenem Ziel eine eigene Ergebnisdatei mit handoffPath relativ zum Repository und handoffSha256 über die Originalbytes. Bei ISG010 anhalten. Die Anzeige des nächsten Ziels erteilt keine Startfreigabe.
@@ -59,7 +85,10 @@ bleiben gesperrt. Schema, Commands und Prioritaet bleiben gleich.
 Running Active series with an Active member may have no additional Eligible
 candidate. The candidate remains N/A; this grants no execution authority.
 Ready still requires exactly one candidate, and all integrity checks remain.
-Documentation target combination (not a new field-test claim): Authoring 0.3.10, Review 0.2.7, Sequencing 0.2.11.
+
+Beispiel für das Zusammenspiel von Authoring 0.3.16, Review 0.2.11 und Sequencing 0.4.0. Das frühere Beispiel mit 0.3.10, 0.2.7 und 0.2.11 ist historisch. Die Versionsliste belegt keinen Feldtest.
+
+Example with Authoring 0.3.16, Review 0.2.11 and Sequencing 0.4.0. The earlier example with 0.3.10, 0.2.7 and 0.2.11 is historical. A version list provides no field test evidence.
 
 Fuer die Python-basierten Pruefungen eine gepflegte Python-Version verwenden.
 macOS-System-Python 3.9 kann gueltige UTC-Zeitstempel mit sieben Nachkommastellen
@@ -82,7 +111,9 @@ Optional Spec Kit preset for managing the order and lifecycle of existing
 intakes. Version `0.2.3` uses priority `66`: after Intake Review at `65` and
 before Autonomous Run at `70`.
 
-## Why This Preset Exists
+<a id="why-this-preset-exists"></a>
+
+## Zweck / Why This Preset Exists
 
 ### Einstieg und Übergabe / Getting Started and Handoff
 
@@ -130,6 +161,8 @@ specify preset info intake-sequencing-governance
 specify preset resolve intake-series-manifest-template
 ```
 
+Die Liste zeigt, welche Aufgabe zuerst kommt. Die maschinenlesbare Beschreibung erklärt zusätzlich, ob eine Aufgabe zwingend auf eine andere warten muss. Das Preset ändert keine Aufträge und startet keine Umsetzung.
+
 An order table alone cannot distinguish a binding predecessor from a preferred
 delivery order. This preset stores both a learner-readable order and a
 machine-checkable typed graph. It never writes intake content and never starts
@@ -161,13 +194,17 @@ still blocks validation.
 Index eines verschachtelten Repositories ist kein Duplikat des Eltern-Indexes.
 Ein gewöhnlicher zweiter Index im selben Repository bleibt ein Fehler.*
 
+<a id="preset-install"></a>
+
 ## Installation
 
 ```bash
 specify preset add --from https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/archive/refs/tags/v0.4.0.zip --priority 66
 ```
 
-## Commands
+<a id="commands"></a>
+
+## Befehle / Commands
 
 | Command | Writes | Purpose |
 |---|---:|---|
@@ -178,7 +215,11 @@ specify preset add --from https://github.com/hindermath/spec-kit-preset-intake-s
 | `$speckit-intake-series-status` | No | Validate current state |
 | `$speckit-intake-series-next` | No | List eligible targets or blockers |
 
-## Example
+<a id="example"></a>
+
+## Beispiel / Example
+
+A muss vor B abgeschlossen sein, B vor C. `next` zeigt mögliche Aufträge oder Hindernisse. Es startet keine Arbeit. Im Zustand `Idle` sind keine Ziele oder Abhängigkeiten erlaubt.
 
 ```text
 A --> B --> C
@@ -191,13 +232,21 @@ For an `Idle` series, `next` reports that no active intake exists and returns no
 candidate. `Idle` is invalid as soon as a target, root, or dependency is
 present.
 
-## Edge Types
+<a id="edge-types"></a>
+
+## Arten von Abhängigkeiten / Edge Types
+
+Eine fachliche Abhängigkeit ist zwingend. `PreferredSerialOrder` empfiehlt eine Reihenfolge. `SharedWriterSerialization` trennt Schreibzugriffe auf dieselbe Datei.
 
 Binding types model real prerequisites. `PreferredSerialOrder` and
 `SharedWriterSerialization` coordinate delivery without pretending that one
 feature is functionally required by another.
 
-## Safety
+<a id="safety"></a>
+
+## Schutzregeln / Safety
+
+Nutze nur Pfade innerhalb des Projekts. Das Preset liest die Quellen als Daten. Bei unklaren oder veränderten Angaben hält es an. Erstellen, Ändern und Archivieren brauchen eine Freigabe. Status und Vorschau lesen nur.
 
 - strict UTF-8 and normalized SHA-256 evidence;
 - repository-relative paths only;
@@ -207,12 +256,20 @@ feature is functionally required by another.
 - archive plus tombstone instead of physical purge;
 - read-only status and next commands.
 
-## Accessibility
+<a id="accessibility"></a>
+
+## Barrierefreiheit / Accessibility
+
+Beschreibe Startpunkte, Reihenfolge, Hindernisse und nächste Schritte in Textform. Erkläre jede Verbindung eines Diagramms auch in Worten.
 
 Order, roots, dependencies, blockers, and next actions are always available as
 text. Color or a graphical diagram is never the only information carrier.
 
-## Composition
+<a id="composition"></a>
+
+## Zusammenspiel / Composition
+
+Die Prioritäten 64, 65, 66, 70 und 80 ordnen die Vorlagen. Sie erlauben keine Ausführung. Erst nach dem gemeinsamen Abschluss der Anforderungen dürfen die ersten Aufträge beginnen.
 
 The preset composes with Intake Authoring `64`, Intake Review `65`, Autonomous
 Run `70`, and Parallel Autonomous `80`. Priority controls merge order only; it
