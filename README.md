@@ -258,3 +258,22 @@ with active series members. RIG017 reports lifecycle mismatches without moving
 files or granting repair authority.*
 
 Pruefnachweis und Release-Grenzen / Validation and release boundaries: [Lifecycle evidence](docs/completed-series-lifecycle.md).
+
+## Einsatz und Feldtests / Practical use and field testing
+
+- **Praktischer Einsatz** — [TuiVision][practice-1] und [Agent Operations Cockpit][practice-2] führen v0.2.14 als aktiviert. [Frühere Leseprüfung][practice-history] mit v0.2.3 an einer Serie mit 18 Zielen in Home Baseline.
+- **Feldtest** — [Szenario A][practice-field] (`Positive`) mit C# auf macOS 27.2, .NET SDK 11.0.100, `LocalImplementation`. Vier Features endeten in der vorgesehenen Reihenfolge. Danach war kein weiteres startberechtigt.
+- **Kontinuierliche Verbesserung** — Nach unterschiedlichen Rechenergebnissen verlangt das Runbook vor dem Serienstart klare Rundungsregeln. [Gegenproben im Runbook][practice-next-de]
+- **Aussagegrenzen** — Die Register belegen die Installation. Szenario A nennt keine getestete Preset-Version. Negative Fälle und Plattformvergleich bleiben offen.
+
+- **Practical use** — [TuiVision][practice-1] and [Agent Operations Cockpit][practice-2] list v0.2.14 as enabled. [Earlier read-only check][practice-history] of an 18-target Home Baseline series with v0.2.3.
+- **Field testing** — [Scenario A][practice-field] (`Positive`) with C# on macOS 27.2, .NET SDK 11.0.100, `LocalImplementation`. Four features completed in order. None remained eligible.
+- **Continuous improvement** — After two results differed, the runbook calls for explicit rounding rules before starting the series. [Runbook follow-up checks][practice-next-en]
+- **Evidence boundaries** — The registries establish installation. Scenario A does not identify the tested preset version. Negative cases and cross-platform behavior remain open.
+
+[practice-1]: https://github.com/hindermath/TuiVision/blob/756eedb00bfc99cc9907bf55cd0a74c7bca60ffb/.specify/presets/.registry
+[practice-2]: https://github.com/hindermath/agent-operations-cockpit/blob/1d5d9e73a3ab9d1b3fa81858389ed20185b56e47/.specify/presets/.registry
+[practice-field]: https://github.com/hindermath/home-baseline/blob/13e2a2aea8d8a602f99ba8fcbbebb72129aa4f6b/docs/runbooks/preset-e2e/evidence/scenario-a-mac-b-csharp.md#evidence-intake-and-series
+[practice-history]: https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/blob/51c2888c54398680e7f7834e9110a5550e7b36f0/docs/field-validation-summary.md
+[practice-next-de]: https://github.com/hindermath/home-baseline/blob/aee99015dae1104203b55abf166aa67f89993fd1/docs/runbooks/preset-e2e/README.md#gegenproben-aus-dem-gemeinsamen-ac-lauf
+[practice-next-en]: https://github.com/hindermath/home-baseline/blob/aee99015dae1104203b55abf166aa67f89993fd1/docs/runbooks/preset-e2e/README.md#follow-up-checks-from-the-joint-ac-run
